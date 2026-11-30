@@ -93,7 +93,7 @@ by a link from the project's members page;
 
 ## Set it up
 
-You need Node 22 or later, git, and Claude Code or Codex. The
+You need Node 22 or later, git, and Claude Code, Codex or Google Antigravity. The
 [setup guide](https://github.com/GusEllerm/baesian/blob/main/docs/setup.md) has each step in full.
 
 ### 1. Install the CLI
@@ -128,7 +128,7 @@ In Claude Code:
 ```
 
 <details>
-<summary><b>Claude Code in VS Code, and Codex</b></summary>
+<summary><b>Claude Code in VS Code, Codex, and Google Antigravity</b></summary>
 
 In the VS Code extension, run the same from a terminal, then start a new conversation:
 
@@ -146,6 +146,13 @@ codex plugin add baesian@baesian
 
 Codex runs the plugin's hooks only after you accept its "Hooks need review" prompt in interactive mode, and again after
 any update.
+
+In Google Antigravity, the CLI installs the plugin, at `~/.gemini/config/plugins/baesian`; then start a new
+conversation:
+
+```sh
+baesian plugin antigravity
+```
 </details>
 
 <details>
@@ -153,7 +160,7 @@ any update.
 
 Update the CLI and the plugin together, to the same release: `npm install -g baesian`, then
 `claude plugin update baesian@baesian` (in Codex, `codex plugin marketplace upgrade baesian`, then
-`codex plugin add baesian@baesian`). When they differ, the plugin tells your agent to ask you to update. Each release's
+`codex plugin add baesian@baesian`; in Antigravity, `baesian plugin antigravity`). When they differ, the plugin tells your agent to ask you to update. Each release's
 notes say what else to run again; [the setup guide](https://github.com/GusEllerm/baesian/blob/main/docs/setup.md#updating)
 has the details.
 </details>

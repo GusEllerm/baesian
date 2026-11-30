@@ -157,24 +157,27 @@ function compareReleases(a, b) {
   return undefined;
 }
 
+/** How the person updates Claude Code's and Codex's plugin, for `versionNote()`. */
+export const PLUGIN_UPDATE = "in Claude Code `claude plugin update baesian@baesian`, in Codex `codex plugin add baesian@baesian`, then a new session";
+
 /**
  * What to tell the agent when the `baesian` on PATH isn't this plugin's release (B-pw9ak): the plugin runs the command
  * line on PATH, so one session runs one release, the agent's commands, the git hooks and the plugin's alike; when they
  * differ, or there's none, the agent hears it once, at the session's start, to ask the person to install or update.
- * Nothing when they match, outside a repo that uses Baesian, or when either version can't be read.
+ * Nothing when they match, outside a repo that uses Baesian, or when either version can't be read. `plugins` says how
+ * the person updates the plugin in the harness that ran the hook.
  */
-export async function versionNote(input, run = baesian, memory = sessionMemory("version"), plugin = pluginVersion()) {
-  if (input?.hook_event_name !== "SessionStart" || !plugin || !repoOf(input?.cwd)) return "";
+export async function versionNote(input, run = baesian, memory = sessionMemory("version"), plugin = pluginVersion(), plugins = PLUGIN_UPDATE) {
+  if ((input?.hook_event_name ?? input?.hookEventName) !== "SessionStart" || !plugin || !repoOf(input?.cwd)) return "";
   const r = await run(["--version"], "", input?.cwd);
   const cli = r.missing ? undefined : r.status === 0 ? r.stdout.trim().split("\n")[0]?.trim() : "";
   if (cli === "" || cli === plugin) return "";
-  const session = typeof input?.session_id === "string" ? input.session_id : "";
+  const session = sessionOf(input);
   const key = `${cli ?? "missing"} ${plugin}`;
   const told = session ? memory.read(session) : new Set();
   if (told.has(key)) return "";
   if (session) memory.write(session, new Set([...told, key]));
   const install = `npm install -g baesian@${plugin}`;
-  const plugins = "in Claude Code `claude plugin update baesian@baesian`, in Codex `codex plugin add baesian@baesian`, then a new session";
   if (cli === undefined) {
     return `Baesian's plugin is release ${plugin}, but there's no \`baesian\` command on PATH, so Baesian's hooks, its MCP tools and its commit gate can't run. Ask the user to install it: \`${install}\`.\n`;
   }

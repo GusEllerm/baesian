@@ -280,6 +280,16 @@ views:
 
 ## Agent decisions (two-way doors; the user may overturn)
 
+- 2026-11-30 `[agent decision]` **The Antigravity plugin, as built** ([[Antigravity Plugin]]; B-p4mgw, B-es6k1, B-1zwe0), by the agent the user started from Antigravity. What the cards left open:
+  - **One hook script for every event,** `hooks/antigravity.mjs`, choosing by `hookEventName`, rather than the spec's four: one file to bundle and test, and each event's code is a few lines over the shared modules.
+  - **The shared modules opened up, not copied:** `versionNote()` takes the update instructions; `sendBack()` (the question tool's send-back-once) and `stillOpen()` with `reminderText()` (the end-of-turn reminder) are their own functions, which Claude Code's hooks now call too, unchanged in what they say.
+  - **A turn starts** at `invocationNum` 0 or 1, or with a new `lastUserInput`: Antigravity's docs don't say which counts, and a second look at the inbox finds nothing new.
+  - **"allow" only for `ask_question`:** any other tool gets `{}`, since "allow" would skip asking the person.
+  - **The end-of-turn reminder carries the turn on** (`decision: continue`), Antigravity's only way to tell the agent at a stop, and only when `fullyIdle`, so never while a wait runs.
+  - **The bundle is built into the package** (`dist/plugins/antigravity/`, by `npm run build`), and the command, run from a clone's source, bundles the source first.
+  - **The install replaces only Baesian's own plugin,** leaves a link as it is, and refuses anything else there.
+  - **Installed on the user's machine as a copy,** by the command from the clone, not a link: what people will get.
+
 - 2026-11-30 `[agent decision]` **Google Antigravity, as far as the two hard cards allow** ([[Antigravity Plugin]]; B-p4mgw and B-es6k1, deck `antigravity`, both open), by the agent the user started from Antigravity with a handoff spec. The plugin itself is parked; built instead, since both answers need it:
   - **The CLI names Antigravity's agents `antigravity`,** from `ANTIGRAVITY_AGENT` or `ANTIGRAVITY_CONVERSATION_ID`, and takes the conversation as the session for the inbox's place and the card's model (D102, B-ghhym, B-k0w7d). Checked after Claude Code's and Codex's variables, which a harness started from Antigravity also has. An MCP client whose name starts "antigravity" is taken for it, unverified.
   - **No colour for it** (`ANTIGRAVITY_AGENT` in `HARNESS_VARS`), as B-qszqr says of every harness.

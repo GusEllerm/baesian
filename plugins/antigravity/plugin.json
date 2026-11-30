@@ -1,0 +1,14 @@
+{
+  "name": "baesian",
+  "displayName": "Baesian",
+  "version": "1.1.0",
+  "description": "Put an agent's hard-to-undo design decisions to you as cards, and bring your verdicts back into the conversation",
+  "author": { "name": "Gus Ellerm" },
+  "homepage": "https://baesian.dev",
+  "repository": "https://github.com/GusEllerm/baesian",
+  "suggestedPrompts": [
+    "Check Baesian's inbox and act on any new verdicts",
+    "Put this design decision to me as a Baesian card",
+    "List the Baesian cards on this branch that are still with me"
+  ]
+}

@@ -2,7 +2,7 @@
 type: design
 status: draft
 authority: describes
-summary: "Baesian in Google Antigravity: what was checked against Antigravity 2.35.1 (its plugin layout, hooks' input and output, the variables it gives commands, its transcript, the question tool, its PATH, its marketplaces), what is built (the CLI recognises Antigravity; the hooks' helpers read its input), and what is parked on two hard cards: where the plugin lives (B-p4mgw) and how people install it (B-es6k1)."
+summary: "Baesian in Google Antigravity: a plugin folder of its own, plugins/antigravity/ (B-p4mgw), which `baesian plugin antigravity` copies to ~/.gemini/config/plugins/baesian (B-es6k1, B-1zwe0). What was checked against Antigravity 2.35.1 (its plugin layout, hooks' input and output, the variables it gives commands, its transcript, the question tool, its PATH, its marketplaces), how the hooks answer each event, the bundle a copy carries, and what isn't checked yet."
 created: 2026-11-30
 updated: 2026-11-30
 tags: [baesian, design, plugin, antigravity]
@@ -10,7 +10,7 @@ tags: [baesian, design, plugin, antigravity]
 
 # Antigravity Plugin
 
-> **Status: parked on two hard cards, B-p4mgw (where the plugin lives) and B-es6k1 (how people install it), both in deck `antigravity`.** The user asked, through a handoff spec written in another project (2026-11-30), for a global Google Antigravity plugin at `~/.gemini/config/plugins/baesian/` exposing `baesian mcp`, the skill, and Antigravity's lifecycle hooks. The repo's preferences raised the layout card to hard ("Product behaviour: never without me"), and the install card is hard because it publishes, so only the parts both answers need are built.
+> **Status: built and installed on the user's machine (2026-11-30), unreleased.** The user asked, through a handoff spec written in another project, for a global Google Antigravity plugin at `~/.gemini/config/plugins/baesian/` exposing `baesian mcp`, the skill, and Antigravity's lifecycle hooks. Three cards decided it, all answered by the user: a folder of its own (B-p4mgw, against the agent's pick of sharing Claude Code's: "easier to manage in the future if each plugin has distinct files"); installed by the CLI (B-es6k1); the command `baesian plugin antigravity` (B-1zwe0).
 
 ## What Antigravity does (checked against 2.35.1)
 
@@ -26,20 +26,33 @@ From Antigravity's own customization docs (its built-in `agy-customizations` ski
 - **PATH:** the language server, which runs hooks and MCP servers, has the login shell's PATH, nvm's `bin` included, so `node` and `baesian` resolve with no launcher.
 - **Marketplaces:** Antigravity reads plugin marketplaces named in a setting (Google's official and partner lists by default); an entry is a zip archive with its sha256.
 
-## Built (2026-11-30)
+## The plugin
 
-- **The CLI recognises Antigravity** (`harnessName()`, `harnessSession()`, `modelSessions()`, `clientAgentName()`, `HARNESS_VARS`): a card an agent files from Antigravity is the `antigravity` agent's, `baesian inbox` keeps the conversation's own place (B-ghhym), and output is plain (B-qszqr). Antigravity's variables come after Claude Code's and Codex's.
-- **The hooks' helpers read Antigravity's input:** `sessionOf()` and `sessionArgs()` take `conversationId`; `modelOf()` takes `modelName` but not "auto"; `questionsOf()` reads an option's `text` and JSON-encoded arguments; `lastReplyIn()` reads the agent's last reply from the transcript's last megabyte, for the Stop hook's check of a choice put in chat (B-qrdhh). Nothing runs them in Antigravity yet.
+`plugins/antigravity/`, Antigravity's files only (B-p4mgw):
 
-## Parked until the cards are answered
+- `plugin.json`: Antigravity's documented fields, `name` "baesian", its `version` the CLI's, set by each release commit (B-3femd).
+- `mcp_config.json`: `baesian mcp`, from PATH (D165).
+- `hooks.json`: one named hook, `baesian`, running `node ./hooks/antigravity.mjs` at `SessionStart`, `PreInvocation`, `Stop`, and `PreToolUse` on `ask_question` only.
+- `hooks/antigravity.mjs` (`onAntigravity()`), which imports the Claude Code hooks' code from `plugins/baesian/hooks/` and answers each event in Antigravity's form, always one JSON object:
+  - `SessionStart`: notes the model (`noteModel()`), says when the `baesian` on PATH isn't the plugin's release (`versionNote()`, with `baesian plugin antigravity` as the update), and brings in new verdicts (`inbox --quiet --session <conversationId>`), as a system message.
+  - `PreInvocation`, before every model call: notes the model; at a turn's start (`startsTurn()`: `invocationNum` 0 or 1, or a new `lastUserInput`), new verdicts, so they arrive with the person's message, never mid-task (D116).
+  - `PreToolUse` on `ask_question`: a question with options is denied once with `QUESTION_REASON` (`sendBack()`), then allowed (B-qrdhh). Another tool gets `{}`, never "allow", which would skip asking the person.
+  - `Stop`, at `NO_TOOL_CALL` only: new verdicts carry the turn on (`decision: continue`); unless `continuationActive`, a choice put in chat (`asksChoice()` on `lastReplyIn()`) is sent back; and when `fullyIdle`, the cards still open are named once (`stillOpen()`, `reminderText()`), with `run_command` as the way to leave the wait running (B-xnae9).
+  - Only in a repo that uses Baesian, found from `cwd` or `workspacePaths` (`repoDirOf()`). Run through a link, the script still knows it's the one node runs (by real path).
+- `skills/baesian/SKILL.md`: its own copy, in Antigravity's words: `ask_question`, `run_command` for a wait left running, and `cwd` for the MCP tools.
 
-If B-p4mgw goes to the same folder: `plugins/baesian/` gains `plugin.json` (name, version kept with the CLI's by the release commit, B-3femd), `mcp_config.json` (`baesian mcp`), `hooks.json`, and `hooks/antigravity.mjs`, one script for every event, answering in Antigravity's forms:
+Not ported: the plan hook (D115), since Antigravity has no tool for approving a plan, and the reminder on user-facing edits (B-bf29j), since Antigravity's `PreToolUse` can't add a line to the agent's context.
 
-- `SessionStart`: note the model, the CLI-release note (`versionNote()`, with Antigravity's own update instructions, which B-es6k1 decides), and `baesian inbox --quiet --session <conversationId>`, injected as a system message.
-- `PreInvocation`: note the model; check the inbox only at a turn's first model call, the first `invocationNum` or a new `lastUserInput`, so verdicts arrive with the person's message, never mid-task (D116).
-- `PreToolUse` on `ask_question`: send a question with options back once, as `question-asked.mjs` does (B-qrdhh).
-- `Stop`, at `NO_TOOL_CALL` only: new verdicts carry the turn on; unless `continuationActive`, a choice put in chat (`asksChoice()` on `lastReplyIn()`) is sent back; and when `fullyIdle`, the reminder to leave `baesian wait … --until-answered` running (B-xnae9), with `run_command` named in place of Claude Code's Bash.
-- The skill says Antigravity wakes the agent when a background `run_command` ends, and that the MCP tools take `cwd` (to check: the folder Antigravity starts `baesian mcp` in).
-- Not ported: the plan hook (D115), since Antigravity has no tool for approving a plan, and the reminder on user-facing edits (B-bf29j), since Antigravity's `PreToolUse` can't add a line to the agent's context.
+**The CLI recognises Antigravity** too, plugin or not (`harnessName()`, `harnessSession()`, `modelSessions()`, `clientAgentName()`, `HARNESS_VARS`): a card an agent files there is the `antigravity` agent's, with the conversation's model, and `baesian inbox` keeps the conversation's own place (B-ghhym).
 
-Then `~/.gemini/config/plugins/baesian` links to the folder, and the live check: the plugin listed with its MCP server, skill and hooks; a card filed and answered; the verdict arriving at a stop.
+## The bundle, and the install
+
+A copy can't reach `plugins/baesian/hooks/`, so the build bundles the plugin (`bundleAntigravity()`, run by `scripts/bundle-plugins.mjs`): `dist/plugins/antigravity/`, with the shared modules the script imports, and theirs, in `hooks/shared/`, and its imports pointed there. The package carries it.
+
+`baesian plugin antigravity` (`installAntigravity()`) copies that bundle to `~/.gemini/config/plugins/baesian`, replacing one it put there before; run from a clone's source, it bundles the source first (`pluginToInstall()`). A link there (a clone linked by hand) is left as it is, and a folder that isn't Baesian's plugin is refused, never overwritten. After `npm install -g baesian`, running it again updates the plugin.
+
+## Checked, and not yet
+
+- **Installed** on the user's machine with `node dist/bin.js plugin antigravity` from the clone (the `baesian` on PATH is 1.0.2, which has no `plugin` command). Antigravity made `plugin_data/baesian` for it within the minute, without a restart.
+- **Run as Antigravity runs it**, `sh -c "node ./hooks/antigravity.mjs"` in the installed folder with the `baesian` on PATH, in a scratch repo: the release note at a conversation's start; a question with options sent back once; a choice in chat sent back; an open card named once; the model noted.
+- **Not yet checked in a conversation:** the plugin in Antigravity's Customizations with its MCP server, skill and hooks; the folder Antigravity starts `baesian mcp` in (the skill tells the agent to give each tool `cwd`, in case it isn't the repo); whether `invocationNum` counts from 0 or 1, and within a turn or a conversation (either works); and a verdict arriving at a stop in a real conversation.

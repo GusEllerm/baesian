@@ -43,21 +43,28 @@ export function askedIn(dir) {
   return sessionMemory("asked", dir);
 }
 
-/** The hook's output for the harness's input, or nothing. */
-export async function onQuestion(input, asked = askedIn(), repo = repoOf) {
-  if (input?.hook_event_name !== "PreToolUse" || !QUESTION_TOOLS.includes(input.tool_name)) return undefined;
-  const questions = questionsOf(input.tool_input);
-  if (!questions.some((q) => q.options.length >= 2)) return undefined;
-  if (!repo(input.cwd)) return undefined;
-  // The same questions, in any order, are one ask: asked again, they go through.
+/**
+ * Whether to send these questions back, to be a card: when one has options, in a repo that uses Baesian, the first time
+ * the session asks them. The same questions, in any order, are one ask: asked again, they go through.
+ */
+export function sendBack(questions, session, cwd, asked = askedIn(), repo = repoOf) {
+  if (!questions.some((q) => q.options.length >= 2)) return false;
+  if (!repo(cwd)) return false;
   const key = createHash("sha256")
     .update(JSON.stringify(questions.map((q) => q.question.trim()).sort()))
     .digest("hex")
     .slice(0, 32);
-  const session = typeof input.session_id === "string" ? input.session_id : "";
   const seen = asked.read(session);
-  if (seen.has(key)) return undefined;
+  if (seen.has(key)) return false;
   asked.write(session, new Set([...seen, key]));
+  return true;
+}
+
+/** The hook's output for the harness's input, or nothing. */
+export async function onQuestion(input, asked = askedIn(), repo = repoOf) {
+  if (input?.hook_event_name !== "PreToolUse" || !QUESTION_TOOLS.includes(input.tool_name)) return undefined;
+  const session = typeof input.session_id === "string" ? input.session_id : "";
+  if (!sendBack(questionsOf(input.tool_input), session, input.cwd, asked, repo)) return undefined;
   return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: QUESTION_REASON } };
 }
 

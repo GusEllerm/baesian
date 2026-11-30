@@ -480,6 +480,7 @@ The personal-website and live-docs vaults already run this decision process by h
   - Codex runs a plugin's hooks only once the person has reviewed and trusted them.
 
   Not yet checked: the hooks running inside a Codex session, which needs a trusted hook and a model (rehearse's runs). Codex reads the plugin's `.mcp.json` too; not yet checked there: whether it asks before starting the server, or counts the file in the plugin's trust hash.
+- **Google Antigravity (tier 2):** a plugin folder of its own, `plugins/antigravity/` (B-p4mgw), which `baesian plugin antigravity` copies to `~/.gemini/config/plugins/baesian` (B-es6k1, B-1zwe0). Its one hook script, `hooks/antigravity.mjs`, answers Antigravity's events in their own forms, reusing the Claude Code hooks' code, and its skill is a copy in Antigravity's words. [[Antigravity Plugin]] has what was checked, and what isn't ported.
 - **The MCP server (tier 2, M7):** `baesian mcp`, over stdio, a view over the live layer: one tool for each agent command (D166, revising the three first planned here), each returning what its command prints ([[MCP Server]], [[src-mcp]]).
 
 ## Open questions

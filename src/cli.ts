@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { Command, CommanderError, InvalidArgumentError } from "commander";
 import { agentName, harnessSession, modelSessions, personalInstructions } from "./agents.js";
+import { ANTIGRAVITY_PLUGIN_DIR, installAntigravity, pluginToInstall } from "./antigravity.js";
 import { ciPin, runProgram, workflowBody, workflowSteps } from "./ci.js";
 import { Told, cite, citeIn, unmark, unmarkJson } from "./cite.js";
 import { CONFIG_PATH, stagedSnapshot } from "./facts.js";
@@ -119,6 +121,10 @@ export interface Io {
   sleep?: (ms: number) => Promise<void>;
   /** Runs another program with text on its input (`baesian ci --github` runs `gh`); replaceable in tests, which never run gh. */
   run?: typeof runProgram;
+  /** The home folder, where `baesian plugin` puts a harness's plugin; replaceable in tests. */
+  home?: string;
+  /** The plugin `baesian plugin antigravity` installs (`pluginToInstall()`); replaceable in tests. */
+  antigravityPlugin?: () => string | undefined;
 }
 
 /** How long `baesian inbox --quiet`, a harness's hook, waits for the relay: a hook must stay quick, and never fail. */
@@ -591,6 +597,34 @@ export function buildProgram(io: Io = defaultIo, state: RunState = { code: 0 }, 
           state.code = 1;
         } else (opts.json ? tell : say)(head("done", `set the repository variable ${TRUST_ENV} with gh: ${pin.lines.length} lines`));
       }
+    });
+
+  program
+    .command("plugin")
+    .argument("[harness]", "the harness to install it for: antigravity")
+    .description(d(`install or update Baesian's plugin for Google Antigravity, which can't get it from Baesian's repo as Claude Code and Codex do${cite("B-es6k1", "B-1zwe0")}`))
+    .action((harness: string | undefined) => {
+      if (harness === undefined) {
+        say([
+          head(undefined, strong("Baesian's plugin"), " brings verdicts into the agent's session, sends a choice put in chat back to be a card, and gives the agent Baesian's MCP tools."),
+          indent(2, text("Google Antigravity: ", cmd("baesian plugin antigravity"), " installs or updates it, at ", lit(`~/${ANTIGRAVITY_PLUGIN_DIR}`), ".")),
+          indent(2, text("Claude Code: ", cmd("/plugin marketplace add GusEllerm/baesian"), ", then ", cmd("/plugin install baesian@baesian"), ".")),
+          indent(2, text("Codex: ", cmd("codex plugin marketplace add GusEllerm/baesian"), ", then ", cmd("codex plugin add baesian@baesian"), ".")),
+        ]);
+        return;
+      }
+      if (harness.toLowerCase() !== "antigravity") throw new ValidationError(`Baesian installs its plugin only for antigravity, not ${q(harness)}: run baesian plugin to see how the others get it`);
+      const bundle = (io.antigravityPlugin ?? pluginToInstall)();
+      if (!bundle) throw new ValidationError("this install of Baesian carries no Antigravity plugin: reinstall it with npm install -g baesian");
+      const done = installAntigravity(bundle, io.home ?? homedir());
+      if (done.status === "linked") {
+        say([head("attention", `${done.path} links to ${done.target}, so it was left as it is`), indent(2, text("Remove the link and run this again to install a copy of this release's plugin."))]);
+        return;
+      }
+      say([
+        head("done", `${done.status} Baesian's Antigravity plugin, release ${done.version}, at ${done.path}`),
+        indent(2, text("Start a new conversation in Antigravity to use it. After you update Baesian, run this again.")),
+      ]);
     });
 
   program

@@ -34,7 +34,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && vite build --config client/vite.config.ts && vite build --config client/vite.config.ts --mode site --logLevel warn",
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle-plugins.mjs && vite build --config client/vite.config.ts && vite build --config client/vite.config.ts --mode site --logLevel warn",
     "prepack": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && npm run build",
     "typecheck": "tsc --noEmit && tsc -p client --noEmit",
     "test": "vitest run",

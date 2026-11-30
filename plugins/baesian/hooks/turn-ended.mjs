@@ -38,7 +38,16 @@ export async function reminder(input, run = baesian, reminded = remindedIn()) {
   if (!Array.isArray(input.background_tasks) || typeof input.turn_id === "string" || input.stop_hook_active) return undefined;
   if (typeof input.session_id !== "string" || !input.session_id) return undefined;
   if (input.background_tasks.some((t) => WAITS.test(String(t?.command ?? "")))) return undefined;
-  const r = await run(["list", "--branch", "--json"], "", input.cwd);
+  const fresh = await stillOpen(input.session_id, input.cwd, run, reminded);
+  return fresh ? reminderText(fresh, "Bash, run in the background") : undefined;
+}
+
+/**
+ * The cards on this branch still with the reviewer that the session hasn't been reminded of, in the order they were
+ * filed, now marked as reminded; or undefined when there are none, or the CLI can't say.
+ */
+export async function stillOpen(session, cwd, run = baesian, reminded = remindedIn()) {
+  const r = await run(["list", "--branch", "--json"], "", cwd);
   if (r.missing || r.status !== 0) return undefined;
   let cards;
   try {
@@ -51,15 +60,20 @@ export async function reminder(input, run = baesian, reminded = remindedIn()) {
   const open = cards
     .filter((c) => c?.status === "open" || c?.status === "rerouted")
     .sort((x, y) => String(x.created).localeCompare(String(y.created)) || String(x.id).localeCompare(String(y.id)));
-  const seen = reminded.read(input.session_id);
+  const seen = reminded.read(session);
   const key = (c) => `${c.id} r${c.revision}`;
   const fresh = open.filter((c) => !seen.has(key(c)));
   if (!fresh.length) return undefined;
-  reminded.write(input.session_id, new Set([...seen, ...fresh.map(key)]));
-  const ids = fresh.map((c) => c.id);
+  reminded.write(session, new Set([...seen, ...fresh.map(key)]));
+  return fresh;
+}
+
+/** The reminder, naming the cards, and `how` the harness leaves a command running in the background. */
+export function reminderText(cards, how) {
+  const ids = cards.map((c) => c.id);
   return [
-    `Cards on this branch are still with the reviewer: ${fresh.map((c) => `${c.id} (${c.level})`).join(", ")}.`,
-    `If you'll act on their answers, leave \`baesian wait ${ids.join(" ")} --until-answered\` running in the background before you finish (Bash, run in the background; name only the cards you need, since it waits for every one): you'll be woken when it ends, with the answers.`,
+    `Cards on this branch are still with the reviewer: ${cards.map((c) => `${c.id} (${c.level})`).join(", ")}.`,
+    `If you'll act on their answers, leave \`baesian wait ${ids.join(" ")} --until-answered\` running in the background before you finish (${how}; name only the cards you need, since it waits for every one): you'll be woken when it ends, with the answers.`,
     "If you won't, finish as you were. These cards won't be mentioned again in this session.",
   ].join("\n");
 }

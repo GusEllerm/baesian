@@ -4,8 +4,8 @@ The [README](../README.md#set-it-up) has the short version. This guide has the r
 with others, updating, what each release keeps working, what a public repo shows, using Baesian without an account or
 in a repo you share, and what your agents see.
 
-You need Node 22 or later, git, and Claude Code or Codex. Any agent that reads `AGENTS.md` can file cards with the CLI;
-the plugin adds the skill and the checks.
+You need Node 22 or later, git, and Claude Code, Codex or Google Antigravity. Any agent that reads `AGENTS.md` can file
+cards with the CLI; the plugin adds the skill and the checks.
 
 ## 1. Install the CLI
 
@@ -89,9 +89,21 @@ Codex runs a plugin's hooks only once you've trusted them: start Codex's interac
 need review" prompt, and again after any update. `codex exec` skips untrusted hooks without a warning. In Codex, type
 `$baes` to pick the skill.
 
+**Google Antigravity:** the CLI installs the plugin, at `~/.gemini/config/plugins/baesian`, where Antigravity finds it
+for every workspace. Then start a new conversation:
+
+```sh
+baesian plugin antigravity
+```
+
+In Antigravity, your answers come in when a conversation starts, with your next message, and at the end of a turn; a
+choice put to you in chat, or with `ask_question`, is sent back to be a card. There's no reminder on `user_facing`
+edits: Antigravity's hooks can't add a line to what the agent reads before an edit.
+
 The marketplace follows this repo's main branch, which moves only when a release is made, so the plugin you get is the
-latest release's. Install the CLI at the same release: the plugin runs the `baesian` on your PATH, and when that's
-another release, or there's none, it tells your agent to ask you to install or update. [Updating](#updating) says how.
+latest release's; Antigravity's is the release of the CLI that installed it. Install the CLI at the same release: the
+plugin runs the `baesian` on your PATH, and when that's another release, or there's none, it tells your agent to ask
+you to install or update. [Updating](#updating) says how.
 
 ## 5. Check decisions in CI
 
@@ -226,6 +238,12 @@ In Codex, then start Codex's interactive mode and accept its "Hooks need review"
 ```sh
 codex plugin marketplace upgrade baesian
 codex plugin add baesian@baesian
+```
+
+In Google Antigravity, then start a new conversation:
+
+```sh
+baesian plugin antigravity
 ```
 
 Each release's notes, on [GitHub Releases](https://github.com/GusEllerm/baesian/releases), say what else to run again.
