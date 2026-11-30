@@ -1,0 +1,14 @@
+{
+  "type": "verdict",
+  "format": 1,
+  "card": "B-1zwe0",
+  "revision": 1,
+  "response": "accept",
+  "first_choice": "proposal",
+  "reviewer": "GusEllerm",
+  "account": "acct-d4wpc6m1gy02",
+  "project": "p-c81yx9gdvfr9yjsfdsrp",
+  "card_digest": "ad19212f17d2ed55e8e5bace74a653f605fea51923e3eadc9f7603c13c84bb38",
+  "client": "hosted-phone",
+  "at": "2026-11-30T16:23:40.095Z"
+}

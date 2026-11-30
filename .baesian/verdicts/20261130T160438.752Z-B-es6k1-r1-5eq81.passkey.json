@@ -1,0 +1,13 @@
+{
+  "type": "passkey-proof",
+  "format": 1,
+  "file": "20261130T160438.752Z-B-es6k1-r1-5eq81.json",
+  "batch": [
+    "5f2b68f4acd6a887f669621815fbc7a0e6b37abdc3649abb2b9f79345774d8f2",
+    "459a7b4c953a8f8ad3368c98be38a7765d7e1be965dac1e2bd2ac6b6eb9ddf1e"
+  ],
+  "credential": "kJzi_9z4mZJICt7o1HMHj54HgJc",
+  "authenticator_data": "C3AkNidDKm7Ua1bf4SbBf3oPWLoJkJkH3NgZGhNgpP8dAAAAAA",
+  "client_data": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiNVFwXzNBNUdDcDYyQS1zenRSSEYzMW13TkFWYTBnZXNkSHVQRkFJS0M3TSIsIm9yaWdpbiI6Imh0dHBzOi8vYmFlc2lhbi5kZXYiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+  "signature": "MEQCICXWn2vRa4qp6Udvt2k4r2scFXoQmYLpu4lP_1dch-8NAiBERWSwU8mcE_mswhH0sXNn-IHAQ5lEVPqKW3OsRpIsbw"
+}
