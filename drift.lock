@@ -1,6 +1,91 @@
 version = 1
 
 [[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "plugins/baesian/.claude-plugin/plugin.json"
+sig = "6277d5d0bb5bf7eb"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "plugins/baesian/hooks/baesian.mjs"
+sig = "281f503f4df42962"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "plugins/baesian/hooks/choices.mjs"
+sig = "dd4992229c1eee7d"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "plugins/baesian/hooks/hooks.json"
+sig = "315fa3cb06aad25d"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "plugins/baesian/hooks/question-asked.mjs"
+sig = "f16e3d7b0fc406d3"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "service/src/globus.ts#options"
+sig = "fc7c6afa41463b69"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/agents.ts#clientAgentName"
+sig = "5765065a2ebd9d40"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/agents.ts#harnessName"
+sig = "e0246cff69cefea9"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/agents.ts#harnessSession"
+sig = "bcfc17046556ca31"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/agents.ts#modelSessions"
+sig = "18b02ed1827d7576"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/globs.ts#matcher"
+sig = "7426cdefdb72d62a"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/mcp.ts#cwd"
+sig = "2c6964f206838c13"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/mcp.ts#text"
+sig = "43b99ce18e168f18"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/notify.ts#NotifyPayload"
+sig = "dcb44488cded38e2"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/routing.ts#SurveyItem"
+sig = "d3cc8a5e2864da7b"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/style.ts#HARNESS_VARS"
+sig = "98e20ff724031839"
+
+[[bindings]]
+doc = "docs/vault/Design/Antigravity Plugin.md"
+target = "src/style.ts#text"
+sig = "cc70bdddc1d300eb"
+
+[[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
 target = "design/explorations/round4/map.js#seen"
 sig = "b7090cba05fab487"
@@ -13,7 +98,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
@@ -23,7 +108,7 @@ sig = "dd4992229c1eee7d"
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
 target = "plugins/baesian/hooks/question-asked.mjs"
-sig = "7b1e8e1afdc4cb7d"
+sig = "f16e3d7b0fc406d3"
 
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
@@ -1363,7 +1448,7 @@ sig = "a529f82bf25c2a5e"
 [[bindings]]
 doc = "docs/vault/Design/Client Build.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Design/Client Build.md"
@@ -2008,7 +2093,7 @@ sig = "b76822f20b7a8f59"
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
@@ -2268,7 +2353,7 @@ sig = "e311af61b2710251"
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
 target = "src/agents.ts#modelSessions"
-sig = "d986a068c214a8b5"
+sig = "18b02ed1827d7576"
 
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
@@ -2908,7 +2993,7 @@ sig = "e56bd8fabe962299"
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
 target = "src/style.ts"
-sig = "c162c58d949ff0ea"
+sig = "3711048b180eae02"
 
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
@@ -3798,7 +3883,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
@@ -3848,7 +3933,7 @@ sig = "c3d5f5676525ad7b"
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
 target = "src/agents.ts"
-sig = "461e8ba091e13e76"
+sig = "1b6462ba94229657"
 
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
@@ -3863,7 +3948,7 @@ sig = "9f9697fa8b64fe57"
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
 target = "src/agents.ts#harnessName"
-sig = "ea47a2e110e1729b"
+sig = "e0246cff69cefea9"
 
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
@@ -5103,7 +5188,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
@@ -5873,7 +5958,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Home.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Home.md"
@@ -5983,7 +6068,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
@@ -7843,7 +7928,7 @@ sig = "6e7154717a78b6f6"
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
@@ -8828,7 +8913,7 @@ sig = "b7090cba05fab487"
 [[bindings]]
 doc = "docs/vault/Modules/src-routing.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-routing.md"
@@ -10693,7 +10778,7 @@ sig = "074727f051f4bdf0"
 [[bindings]]
 doc = "docs/vault/Modules/src-trust.md"
 target = "plugins/baesian/hooks/baesian.mjs"
-sig = "fc5af5be6c7add33"
+sig = "281f503f4df42962"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-trust.md"

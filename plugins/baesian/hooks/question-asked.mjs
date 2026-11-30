@@ -10,15 +10,32 @@ import { QUESTION_REASON } from "./choices.mjs";
 
 export const QUESTION_TOOLS = ["AskUserQuestion", "request_user_input"];
 
-/** The questions a call asks, each with its options' labels: both tools take `questions`, each with `options`. */
+/** A tool argument as a value: Google Antigravity may give each argument JSON-encoded, as its transcript records it. */
+const valueOf = (arg) => {
+  if (typeof arg !== "string" || !/^\s*[[{]/.test(arg)) return arg;
+  try {
+    return JSON.parse(arg);
+  } catch {
+    return arg;
+  }
+};
+
+/**
+ * The questions a call asks, each with its options' labels: every question tool takes `questions`, each with
+ * `options`, whose label is `label` in Claude Code and Codex, and `text` in Google Antigravity's `ask_question`.
+ */
 export function questionsOf(toolInput) {
-  const questions = Array.isArray(toolInput?.questions) ? toolInput.questions : [];
+  const listed = valueOf(toolInput?.questions);
+  const questions = Array.isArray(listed) ? listed : [];
   return questions
     .filter((q) => q && typeof q === "object")
-    .map((q) => ({
-      question: String(q.question ?? q.header ?? ""),
-      options: (Array.isArray(q.options) ? q.options : []).map((o) => String(o?.label ?? o ?? "")),
-    }));
+    .map((q) => {
+      const options = valueOf(q.options);
+      return {
+        question: String(q.question ?? q.header ?? ""),
+        options: (Array.isArray(options) ? options : []).map((o) => String(o?.label ?? o?.text ?? o ?? "")),
+      };
+    });
 }
 
 /** The plugin's memory of the questions each session has been sent back on once (`sessionMemory()`). */

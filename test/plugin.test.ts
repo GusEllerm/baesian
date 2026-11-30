@@ -11,13 +11,13 @@ import { MCP_INSTRUCTIONS } from "../src/mcp.js";
 import { Config, writtenFormat } from "../src/schema.js";
 import { Store, modelPath } from "../src/store.js";
 // @ts-expect-error: plain JavaScript, as below
-import { modelOf, noteModel, pluginVersion, repoOf, sessionMemory, slug as hookSlug, versionNote } from "../plugins/baesian/hooks/baesian.mjs";
+import { lastReplyIn, modelOf, noteModel, pluginVersion, repoOf, sessionArgs, sessionMemory, sessionOf, slug as hookSlug, versionNote } from "../plugins/baesian/hooks/baesian.mjs";
 // @ts-expect-error: plain JavaScript, as below
 import { onModelSwitched } from "../plugins/baesian/hooks/model-switched.mjs";
 // @ts-expect-error: plain JavaScript, as below
 import { CHOICE_REASON, CHOICE_TAIL, QUESTION_REASON, asksChoice, choiceSignals } from "../plugins/baesian/hooks/choices.mjs";
 // @ts-expect-error: plain JavaScript, as below
-import { onQuestion } from "../plugins/baesian/hooks/question-asked.mjs";
+import { onQuestion, questionsOf } from "../plugins/baesian/hooks/question-asked.mjs";
 // @ts-expect-error: plain JavaScript, as below
 import { editedPaths, globToRegExp as hookGlob, onEdit, reminderFor } from "../plugins/baesian/hooks/user-facing-edit.mjs";
 // @ts-expect-error: the hook is plain JavaScript, so it runs with Node alone wherever the plugin is installed
@@ -293,6 +293,83 @@ describe("the session's model, kept for the cards it files (B-k0w7d)", () => {
     const { dir } = repo();
     expect(noteModel({ model: "m", cwd: dir })).toBe(false);
     expect(await onModelSwitched({ hook_event_name: "PostModelSwitch", cwd: dir })).toBe("");
+  });
+});
+
+describe("the hooks' helpers, reading Google Antigravity's input", () => {
+  /** Antigravity's common hook input (2.35.1): camelCase, the session as `conversationId`, the model as `modelName`. */
+  const antigravity = (cwd: string, extra: Record<string, unknown> = {}) => ({
+    conversationId: "1a5f38ea-9772-4c9d-bc96-063066708f30",
+    workspacePaths: [cwd],
+    transcriptPath: join(cwd, "transcript.jsonl"),
+    modelName: "gemini-4-neon-high",
+    hookEventName: "SessionStart",
+    cwd,
+    ...extra,
+  });
+
+  it("take the session from `conversationId`, for the inbox's place and the model's file (B-ghhym, B-k0w7d)", () => {
+    const { dir } = repo();
+    expect(sessionOf(antigravity(dir))).toBe("1a5f38ea-9772-4c9d-bc96-063066708f30");
+    expect(sessionArgs(antigravity(dir))).toEqual(["--session", "1a5f38ea-9772-4c9d-bc96-063066708f30"]);
+    expect(sessionOf({ session_id: "s-1", conversationId: "c-1" })).toBe("s-1");
+    for (const input of [{}, { conversationId: " " }, { conversationId: 5 }, undefined]) expect(sessionArgs(input)).toEqual([]);
+    expect(noteModel(antigravity(dir))).toBe(true);
+    expect(Store.open(dir).sessionModel(["1a5f38ea-9772-4c9d-bc96-063066708f30"])).toBe("gemini-4-neon-high");
+  });
+
+  it("take the model from `modelName`, but not \"auto\", which names none", () => {
+    expect(modelOf({ modelName: "gemini-4-neon-high" })).toBe("gemini-4-neon-high");
+    expect(modelOf({ modelName: "auto" })).toBeUndefined();
+    expect(modelOf({ modelName: " Auto " })).toBeUndefined();
+    expect(modelOf({ model: "auto" })).toBe("auto"); // a name Claude Code or Codex gives is kept as it is
+    const { dir } = repo();
+    expect(noteModel(antigravity(dir, { modelName: "auto" }))).toBe(false);
+  });
+
+  it("read `ask_question`'s options by their `text`, and arguments given JSON-encoded", () => {
+    const entry = { question: "Where should the branches view live?", options: [{ text: "A panel" }, { text: "A tab" }], isMultiSelect: false };
+    expect(questionsOf({ questions: [entry] })).toEqual([{ question: entry.question, options: ["A panel", "A tab"] }]);
+    expect(questionsOf({ questions: JSON.stringify([entry]) })).toEqual([{ question: entry.question, options: ["A panel", "A tab"] }]);
+    expect(questionsOf({ questions: [{ ...entry, options: JSON.stringify(["A panel", "A tab"]) }] })[0].options).toEqual(["A panel", "A tab"]);
+    expect(questionsOf({ questions: "[not json" })).toEqual([]);
+  });
+
+  describe("the agent's last reply, from Antigravity's transcript", () => {
+    const folders: string[] = [];
+    afterEach(() => {
+      for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true });
+    });
+    /** A transcript as Antigravity 2.35.1 writes it, one JSON object a line. */
+    const transcript = (rows: Record<string, unknown>[], prefix = "") => {
+      const dir = mkdtempSync(join(tmpdir(), "baesian-transcript-"));
+      folders.push(dir);
+      const path = join(dir, "transcript.jsonl");
+      writeFileSync(path, prefix + rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+      return path;
+    };
+    const user = (content: string) => ({ step_index: 0, source: "USER_EXPLICIT", type: "USER_INPUT", status: "DONE", content });
+    const reply = (content?: string, tools: unknown[] = []) => ({ source: "MODEL", type: "PLANNER_RESPONSE", status: "DONE", model: "gemini-4-neon-high", ...(content === undefined ? {} : { content }), tool_calls: tools });
+    const step = { source: "MODEL", type: "GENERIC", status: "DONE", content: "Created At: …" };
+
+    it("is the text of the last model response since the person's last message", () => {
+      const path = transcript([user("Set it up"), reply("Looking.", [{ name: "run_command" }]), step, reply(undefined, [{ name: "read_file" }]), step, reply("Which do you prefer for the store, SQLite or files?")]);
+      expect(lastReplyIn(path)).toBe("Which do you prefer for the store, SQLite or files?");
+      expect(asksChoice(lastReplyIn(path))).toBe(true);
+    });
+
+    it("is none when the person has spoken since, and never fails on a missing or broken file", () => {
+      expect(lastReplyIn(transcript([user("First"), reply("Done."), user("And now?")]))).toBeUndefined();
+      expect(lastReplyIn(transcript([reply("Done."), { type: "PLANNER_RESPONSE" }]))).toBe("Done.");
+      expect(lastReplyIn(transcript([reply("Done.")], "{ not json\n"))).toBe("Done.");
+      for (const path of [undefined, "", "/no/such/transcript.jsonl"]) expect(lastReplyIn(path)).toBeUndefined();
+    });
+
+    it("reads only the end of a long transcript, and a line cut by it is skipped", () => {
+      const long = Array.from({ length: 400 }, (_, i) => reply(`Step ${i}: ${"x".repeat(4000)}`));
+      const path = transcript([user("Go"), ...long, reply("Which do you prefer, a panel or a tab?")]);
+      expect(lastReplyIn(path)).toBe("Which do you prefer, a panel or a tab?");
+    });
   });
 });
 

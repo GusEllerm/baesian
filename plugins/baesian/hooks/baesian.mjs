@@ -1,7 +1,7 @@
 // Running the CLI from the plugin's hooks. `missing` means it isn't installed, so the hook says nothing.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -80,14 +80,28 @@ export function liveDirOf(cwd) {
 
 /**
  * The model a hook's input names (B-k0w7d): Claude Code's `PostModelSwitch` gives `to_model`, and its `SessionStart`
- * gives `model`, which it may leave out (after /clear, for one); Codex gives every hook `model`.
+ * gives `model`, which it may leave out (after /clear, for one); Codex gives every hook `model`; Google Antigravity
+ * gives every hook `modelName`, which is "auto" when Antigravity picks the model, and then names none.
  */
 export function modelOf(input) {
-  for (const value of [input?.to_model, input?.model]) {
+  const picked = typeof input?.modelName === "string" && input.modelName.trim().toLowerCase() !== "auto" ? input.modelName : undefined;
+  for (const value of [input?.to_model, input?.model, picked]) {
     const model = typeof value === "string" ? value.trim() : "";
     if (model && model.length <= 200) return model;
   }
   return undefined;
+}
+
+/**
+ * The session a hook runs in: `session_id` in Claude Code and Codex, `conversationId` in Google Antigravity, whose
+ * hooks' input is camelCase. The same ID the harness gives the commands its agent runs (`harnessSession()`).
+ */
+export function sessionOf(input) {
+  for (const value of [input?.session_id, input?.conversationId]) {
+    const session = typeof value === "string" ? value.trim() : "";
+    if (session) return session;
+  }
+  return "";
 }
 
 /**
@@ -99,7 +113,7 @@ export function modelOf(input) {
 export function noteModel(input, now = () => new Date().toISOString()) {
   try {
     const model = modelOf(input);
-    const session = typeof input?.session_id === "string" ? input.session_id.trim() : "";
+    const session = sessionOf(input);
     if (!model || !session) return false;
     const live = liveDirOf(typeof input.cwd === "string" && input.cwd ? input.cwd : undefined);
     if (!live) return false;
@@ -174,9 +188,52 @@ export async function versionNote(input, run = baesian, memory = sessionMemory("
   return `The \`baesian\` on PATH is release ${cli}, but Baesian's plugin is ${plugin}: the plugin's hooks and MCP tools run the \`baesian\` on PATH, and may expect commands or flags another release lacks. ${ask}\n`;
 }
 
-/** The session reading the inbox, so each session on a branch keeps its own place (B-ghhym). Both harnesses give it. */
+/** The session reading the inbox, so each session on a branch keeps its own place (B-ghhym). Every harness gives it. */
 export function sessionArgs(input) {
-  return typeof input?.session_id === "string" && input.session_id ? ["--session", input.session_id] : [];
+  const session = sessionOf(input);
+  return session ? ["--session", session] : [];
+}
+
+/** How much of the end of a transcript is read for the last reply: a reply is far shorter, and transcripts grow. */
+const TRANSCRIPT_TAIL = 1 << 20;
+
+/**
+ * The agent's last reply in Google Antigravity's transcript (its hooks' `transcriptPath`), which Claude Code's and
+ * Codex's Stop hooks are given as `last_assistant_message`: the text of the last model response since the person's
+ * last message, or undefined. One JSON object a line; the model's are `PLANNER_RESPONSE`, with any text in `content`
+ * (seen in 2.35.1, which shortens a long one from its middle, keeping its end, where a turn's ask is). Never throws.
+ */
+export function lastReplyIn(transcriptPath) {
+  if (typeof transcriptPath !== "string" || !transcriptPath) return undefined;
+  let text;
+  try {
+    const fd = openSync(transcriptPath, "r");
+    try {
+      const size = fstatSync(fd).size;
+      const length = Math.min(size, TRANSCRIPT_TAIL);
+      const buffer = Buffer.alloc(length);
+      readSync(fd, buffer, 0, length, size - length);
+      text = buffer.toString("utf8");
+      // A tail that starts mid-line drops that line.
+      if (length < size) text = text.slice(text.indexOf("\n") + 1);
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return undefined;
+  }
+  const lines = text.split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    let row;
+    try {
+      row = JSON.parse(lines[i]);
+    } catch {
+      continue;
+    }
+    if (row?.type === "USER_INPUT") return undefined;
+    if (row?.type === "PLANNER_RESPONSE" && typeof row.content === "string" && row.content.trim()) return row.content;
+  }
+  return undefined;
 }
 
 /**

@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { AGENTS_BLOCK, BEGIN, CARD_TEMPLATE, END, agentName, claudeMdMissesAgents, writeAgentsBlock } from "../src/agents.js";
+import { AGENTS_BLOCK, BEGIN, CARD_TEMPLATE, END, agentName, claudeMdMissesAgents, harnessSession, writeAgentsBlock } from "../src/agents.js";
 import { main } from "../src/cli.js";
 import { parseDoc } from "../src/frontmatter.js";
 import { notifyFiled, shouldNotify, userConfig } from "../src/notify.js";
@@ -250,6 +250,25 @@ describe("an agent's name (D102)", () => {
     expect(agentName(undefined, { CODEX_THREAD_ID: "019a-thread", CODEX_VERSION: "0.166.0" })).toBe("codex");
     expect(agentName(undefined, { BAESIAN_AGENT: "  " })).toBe("agent");
     expect(agentName(undefined, {})).toBe("agent");
+  });
+
+  it("is Google Antigravity's from the variables it gives its commands, unless a harness started from it says otherwise", () => {
+    // What Antigravity 2.35.1 gives the commands it runs.
+    const antigravity = { ANTIGRAVITY_AGENT: "1", ANTIGRAVITY_CONVERSATION_ID: "1a5f38ea-conversation" };
+    expect(agentName(undefined, antigravity)).toBe("antigravity");
+    expect(agentName(undefined, { ANTIGRAVITY_CONVERSATION_ID: "1a5f38ea-conversation" })).toBe("antigravity");
+    expect(agentName(undefined, { ANTIGRAVITY_AGENT: " " })).toBe("agent");
+    // Claude Code or Codex run from an Antigravity terminal inherit its variables, and are named for themselves.
+    expect(agentName(undefined, { ...antigravity, AI_AGENT: "claude-code_2-1-322_agent", CLAUDECODE: "1" })).toBe("claude-code");
+    expect(agentName(undefined, { ...antigravity, CODEX_THREAD_ID: "019a-thread" })).toBe("codex");
+    expect(agentName(undefined, { ...antigravity, BAESIAN_AGENT: "night-shift" })).toBe("night-shift");
+  });
+
+  it("reads Antigravity's conversation as the session, after Claude Code's and Codex's (B-ghhym)", () => {
+    expect(harnessSession({ ANTIGRAVITY_AGENT: "1", ANTIGRAVITY_CONVERSATION_ID: " c-1 " })).toBe("c-1");
+    expect(harnessSession({ ANTIGRAVITY_CONVERSATION_ID: "c-1", CLAUDE_CODE_SESSION_ID: "s-1" })).toBe("s-1");
+    expect(harnessSession({ ANTIGRAVITY_CONVERSATION_ID: "c-1", CODEX_THREAD_ID: "t-1" })).toBe("t-1");
+    expect(harnessSession({ ANTIGRAVITY_AGENT: "1" })).toBeUndefined();
   });
 
   it("is in the instructions, with the new exit code (D101)", () => {

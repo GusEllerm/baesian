@@ -480,9 +480,10 @@ describe("naming the agent (P18 section 6)", () => {
     return (r.data.card as { meta: { source_agent: string } }).meta.source_agent;
   };
 
-  it("takes the client's name, mapped for Claude Code and Codex, after --agent and $BAESIAN_AGENT", async () => {
+  it("takes the client's name, mapped for Claude Code, Codex and Antigravity, after --agent and $BAESIAN_AGENT", async () => {
     expect(await filedBy({}, "claude-code")).toBe("claude-code");
     expect(await filedBy({}, "codex-mcp-client")).toBe("codex");
+    expect(await filedBy({}, "antigravity-mcp")).toBe("antigravity");
     expect(await filedBy({}, "some-harness")).toBe("some-harness");
     expect(await filedBy({ env: { BAESIAN_AGENT: "night-shift" } }, "claude-code")).toBe("night-shift");
     expect(await filedBy({ agent: "named", env: { BAESIAN_AGENT: "night-shift" } }, "claude-code")).toBe("named");

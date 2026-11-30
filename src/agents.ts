@@ -79,23 +79,29 @@ export function agentName(opt: string | undefined, env: NodeJS.ProcessEnv = proc
   return opt ?? (env.BAESIAN_AGENT?.trim() || undefined) ?? clientAgentName(client) ?? harnessName(env) ?? "agent";
 }
 
-/** An MCP client's name as an agent's: Claude Code's and Codex's become the names their commands get; others stay. */
+/**
+ * An MCP client's name as an agent's: Claude Code's, Codex's and Antigravity's become the names their commands get;
+ * others stay. (Antigravity's client name is unverified: a name that starts "antigravity" is taken for it.)
+ */
 export function clientAgentName(client: string | undefined): string | undefined {
   const name = client?.trim();
   if (!name) return undefined;
   if (/^claude[-_ ]?code\b/i.test(name)) return "claude-code";
   if (/^codex\b/i.test(name)) return "codex";
+  if (/^antigravity\b/i.test(name)) return "antigravity";
   return name;
 }
 
 /** The harness's own name, from the variables it sets for the commands it runs. */
 /**
  * The harness session a command runs in, when the harness says: Claude Code gives its commands
- * `CLAUDE_CODE_SESSION_ID`, and Codex `CODEX_THREAD_ID`, each the same ID its hooks receive as `session_id`. So an
+ * `CLAUDE_CODE_SESSION_ID`, and Codex `CODEX_THREAD_ID`, each the same ID its hooks receive as `session_id`; Google
+ * Antigravity gives `ANTIGRAVITY_CONVERSATION_ID`, the ID its hooks receive as `conversationId` (seen in 2.35.1). So an
  * agent's own `baesian inbox` reads its session's place, as the plugin's hooks do (B-ghhym), and never hears twice.
+ * Antigravity's comes last: a Claude Code or Codex session started from Antigravity inherits its variables.
  */
 export function harnessSession(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.CLAUDE_CODE_SESSION_ID?.trim() || env.CODEX_THREAD_ID?.trim() || undefined;
+  return env.CLAUDE_CODE_SESSION_ID?.trim() || env.CODEX_THREAD_ID?.trim() || env.ANTIGRAVITY_CONVERSATION_ID?.trim() || undefined;
 }
 
 /**
@@ -103,10 +109,11 @@ export function harnessSession(env: NodeJS.ProcessEnv = process.env): string | u
  * Codex `CODEX_SESSION_ID`, which Codex's source names but which wasn't seen set, then `CODEX_THREAD_ID`, which rehearse
  * found equal to the hooks' `session_id` in Codex 0.166.0. Codex's source fills the hooks' `session_id` from the session
  * and the variable from the thread, so in a thread of its own (a subagent's, say) they may differ: then no file
- * matches, and the card has no model rather than a wrong one.
+ * matches, and the card has no model rather than a wrong one. Then Antigravity's `ANTIGRAVITY_CONVERSATION_ID`, last,
+ * as in `harnessSession()`.
  */
 export function modelSessions(env: NodeJS.ProcessEnv = process.env): string[] {
-  const ids = [env.CLAUDE_CODE_SESSION_ID, env.CODEX_SESSION_ID, env.CODEX_THREAD_ID].map((v) => v?.trim()).filter((v): v is string => Boolean(v));
+  const ids = [env.CLAUDE_CODE_SESSION_ID, env.CODEX_SESSION_ID, env.CODEX_THREAD_ID, env.ANTIGRAVITY_CONVERSATION_ID].map((v) => v?.trim()).filter((v): v is string => Boolean(v));
   return [...new Set(ids)];
 }
 
@@ -118,6 +125,9 @@ export function harnessName(env: NodeJS.ProcessEnv): string | undefined {
   // Codex sets no AI_AGENT, but gives the commands it runs a per-session CODEX_THREAD_ID (seen in 0.166.0, by
   // rehearse's agent, with no model calls).
   if (env.CODEX_THREAD_ID) return "codex";
+  // Google Antigravity sets no AI_AGENT either, but gives the commands it runs ANTIGRAVITY_AGENT=1 and the
+  // conversation's ID (seen in 2.35.1). Last, since a harness started from Antigravity inherits both.
+  if (env.ANTIGRAVITY_AGENT?.trim() || env.ANTIGRAVITY_CONVERSATION_ID?.trim()) return "antigravity";
   return undefined;
 }
 

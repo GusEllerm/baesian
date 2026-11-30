@@ -68,7 +68,7 @@ describe("when to colour (B-qszqr)", () => {
       expect(renderFor(TTY, { ...UTF8, [v]: "1" }), v).toEqual({ color: false, verbose: false });
       expect(renderFor(TTY, { ...UTF8, [v]: "1", FORCE_COLOR: "1" }), v).toEqual({ color: false, verbose: false });
     }
-    expect(HARNESS_VARS).toEqual(expect.arrayContaining(["CLAUDECODE", "CODEX_THREAD_ID", "AI_AGENT"]));
+    expect(HARNESS_VARS).toEqual(expect.arrayContaining(["CLAUDECODE", "CODEX_THREAD_ID", "AI_AGENT", "ANTIGRAVITY_AGENT"]));
     // Set but empty is not set.
     expect(renderFor(TTY, { ...UTF8, CLAUDECODE: "" })).toMatchObject({ color: true });
   });

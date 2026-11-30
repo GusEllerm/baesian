@@ -280,6 +280,12 @@ views:
 
 ## Agent decisions (two-way doors; the user may overturn)
 
+- 2026-11-30 `[agent decision]` **Google Antigravity, as far as the two hard cards allow** ([[Antigravity Plugin]]; B-p4mgw and B-es6k1, deck `antigravity`, both open), by the agent the user started from Antigravity with a handoff spec. The plugin itself is parked; built instead, since both answers need it:
+  - **The CLI names Antigravity's agents `antigravity`,** from `ANTIGRAVITY_AGENT` or `ANTIGRAVITY_CONVERSATION_ID`, and takes the conversation as the session for the inbox's place and the card's model (D102, B-ghhym, B-k0w7d). Checked after Claude Code's and Codex's variables, which a harness started from Antigravity also has. An MCP client whose name starts "antigravity" is taken for it, unverified.
+  - **No colour for it** (`ANTIGRAVITY_AGENT` in `HARNESS_VARS`), as B-qszqr says of every harness.
+  - **The hooks' helpers read Antigravity's input** (`sessionOf()`, `modelOf()` without "auto", `questionsOf()` with an option's `text`, `lastReplyIn()` on its transcript), tested on Antigravity's shapes; no hook runs them there yet.
+  - **No launcher for PATH:** Antigravity's language server has the login shell's PATH, nvm's `bin` included, so the spec's hedge isn't needed on this machine.
+
 - 2026-11-14 `[agent decision]` **The privacy policy for members, as written** (P20 stage 1, step 6; B-hr2g2, B-wfw7a, B-b46z3, B-rxbss; [[Privacy Policy]], [[service]]), by the lead agent. The lines are those B-hr2g2's background drafted, each checked against the code; what the cards left open:
   - **Added while checking, as facts of the code:** closing the account that made a project closes it for every member; deleting an account deletes the links to join it made; owners see the unused links, with who made each; other members never see your email address or practice answers; the join link's code goes when the tab closes or the link is declined, not only once used.
   - **Made true rather than worded round** (each a commit of its own, with a test that failed first): a deleted member's practice answers in projects they only joined now go (`f2f62cb`, restoring B-b46z3); deleting an account forgets which members joined by its link (`added_by` cleared, B-b46z3); a member's heartbeat is cleared by the daily look after a day, not only when a card arrives (`a4f527d`); someone who stops being an owner has their unused links cancelled (`259674f`, restoring B-rxbss: only owners add members).

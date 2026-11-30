@@ -15,7 +15,9 @@ This vault is the long-term memory for **Baesian**: swipe review for agent decis
 
 ## Current status
 
-*As of 2026-11-14.*
+*As of 2026-11-30.*
+
+- **Google Antigravity: parked on two hard cards (2026-11-30)** ([[Antigravity Plugin]], [[2026-11-30 Antigravity]]). The user asked for a global Antigravity plugin; B-p4mgw (where it lives) and B-es6k1 (how people install it), deck `antigravity`, wait for answers. On `v1/next`, unreleased: the CLI recognises Antigravity's agents and conversations, and the hooks' helpers read its input. **Next:** once answered, build the plugin as the note sets out, link it into `~/.gemini/config/plugins/`, and check it live.
 
 - **`v1.1.0`, live and published (2026-11-14): several reviewers per project, stage 1 but its step 5** ([[Several Reviewers]], P20; [[2026-11-11 Several Reviewers Proposal]], [[2026-11-11 Sent To and the Website]], [[2026-11-12 Whose Words and the CLI]], [[2026-11-14 The Privacy Policy for Members]]). The research is [[Several Reviewers - Research]], from three strands kept in full. Tagged by the user on `main` at the release commit; the deploy applied the accounts database's `0006_members.sql`, deployed the service, published `baesian@1.1.0` to npm with provenance, and made the GitHub Release.
   - **Decided by twelve cards** (decks `reviewers`, `reviewers-joining`): built first for a few developers on one repo (B-j032t); a card is every member's, and the first answer decides (B-r51ts, against the proposal); it's sent to whoever runs its agent, who alone is told at once, and every member sees it and can answer (B-2n7s4, B-tzdjn); a second person's different answer is settled by someone, with both kept (B-v43z8); two answers only on the kinds a team marks (B-1yeqe); each member's passkey pinned in CI by hand (B-9e7cn); joining by a link the owner sends (B-jsady); settings and rules for owners only (B-rxbss); the others told of a blocking or hard card once it has waited half an hour (B-aaj69, against the proposal's ten minutes); the first release once the CLI and privacy policy are done (B-av0wb); each member's calibration their own (B-4mt91).

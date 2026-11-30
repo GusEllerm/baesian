@@ -426,10 +426,10 @@ export interface Settings {
 
 /**
  * The variables agents' harnesses set in the commands they run, any of which means an agent reads the output: Claude
- * Code (`CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, and `AI_AGENT`, which others set too), Codex (`CODEX_THREAD_ID`), Gemini
- * CLI (`GEMINI_CLI`), Cursor's agent (`CURSOR_AGENT`) and opencode (`OPENCODE`).
+ * Code (`CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, and `AI_AGENT`, which others set too), Codex (`CODEX_THREAD_ID`), Google
+ * Antigravity (`ANTIGRAVITY_AGENT`), Gemini CLI (`GEMINI_CLI`), Cursor's agent (`CURSOR_AGENT`) and opencode (`OPENCODE`).
  */
-export const HARNESS_VARS = ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "AI_AGENT", "CODEX_THREAD_ID", "GEMINI_CLI", "CURSOR_AGENT", "OPENCODE"] as const;
+export const HARNESS_VARS = ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "AI_AGENT", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "GEMINI_CLI", "CURSOR_AGENT", "OPENCODE"] as const;
 
 /** The variable that says an agent's harness runs this command, if one does. */
 export function harnessVar(env: NodeJS.ProcessEnv): string | undefined {

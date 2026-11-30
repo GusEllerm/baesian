@@ -58,6 +58,9 @@ describe("a card's model (B-k0w7d)", () => {
     expect(modelSessions({ CODEX_THREAD_ID: "t-1" })).toEqual(["t-1"]);
     expect(modelSessions({ CODEX_SESSION_ID: "s-1", CODEX_THREAD_ID: "t-1" })).toEqual(["s-1", "t-1"]);
     expect(modelSessions({ CLAUDE_CODE_SESSION_ID: " c-1 ", CODEX_THREAD_ID: "" })).toEqual(["c-1"]);
+    // Antigravity's conversation, last: a harness started from it inherits the variable.
+    expect(modelSessions({ ANTIGRAVITY_CONVERSATION_ID: "a-1" })).toEqual(["a-1"]);
+    expect(modelSessions({ CLAUDE_CODE_SESSION_ID: "c-1", ANTIGRAVITY_CONVERSATION_ID: "a-1" })).toEqual(["c-1", "a-1"]);
     const { dir, store } = repo();
     store.noteSessionModel("019a-thread", "gpt-5.5-codex");
     expect((await filed(dir, { CODEX_SESSION_ID: "019a-session", CODEX_THREAD_ID: "019a-thread" })).source_model).toBe("gpt-5.5-codex");
