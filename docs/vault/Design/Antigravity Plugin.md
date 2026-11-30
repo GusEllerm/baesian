@@ -10,7 +10,7 @@ tags: [baesian, design, plugin, antigravity]
 
 # Antigravity Plugin
 
-> **Status: built and installed on the user's machine (2026-11-30), unreleased.** The user asked, through a handoff spec written in another project, for a global Google Antigravity plugin at `~/.gemini/config/plugins/baesian/` exposing `baesian mcp`, the skill, and Antigravity's lifecycle hooks. Three cards decided it, all answered by the user: a folder of its own (B-p4mgw, against the agent's pick of sharing Claude Code's: "easier to manage in the future if each plugin has distinct files"); installed by the CLI (B-es6k1); the command `baesian plugin antigravity` (B-1zwe0).
+> **Status: built and installed on the user's machine (2026-11-30), and in release 1.2.0, which the user asked for before the check in a real conversation (below).** The user asked, through a handoff spec written in another project, for a global Google Antigravity plugin at `~/.gemini/config/plugins/baesian/` exposing `baesian mcp`, the skill, and Antigravity's lifecycle hooks. Three cards decided it, all answered by the user: a folder of its own (B-p4mgw, against the agent's pick of sharing Claude Code's: "easier to manage in the future if each plugin has distinct files"); installed by the CLI (B-es6k1); the command `baesian plugin antigravity` (B-1zwe0).
 
 ## What Antigravity does (checked against 2.35.1)
 

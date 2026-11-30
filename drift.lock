@@ -18,7 +18,7 @@ sig = "10bbf42753ab0a9c"
 [[bindings]]
 doc = "docs/vault/Design/Antigravity Plugin.md"
 target = "plugins/antigravity/plugin.json"
-sig = "f331da1edd0f5b84"
+sig = "3f57f2238fc4ddcc"
 
 [[bindings]]
 doc = "docs/vault/Design/Antigravity Plugin.md"
@@ -28,7 +28,7 @@ sig = "fdf29d31d97cf14a"
 [[bindings]]
 doc = "docs/vault/Design/Antigravity Plugin.md"
 target = "plugins/baesian/.claude-plugin/plugin.json"
-sig = "6277d5d0bb5bf7eb"
+sig = "999f948a0fc8fd9e"
 
 [[bindings]]
 doc = "docs/vault/Design/Antigravity Plugin.md"
@@ -173,7 +173,7 @@ sig = "b7090cba05fab487"
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
@@ -208,7 +208,7 @@ sig = "33c84d59e213a3b4"
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Design/Baesian Design.md"
@@ -3248,7 +3248,7 @@ sig = "249d0f6980692f9d"
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
 target = "src/version.ts#VERSION"
-sig = "067c86ad57cab2f5"
+sig = "d692dccb5f99f9b0"
 
 [[bindings]]
 doc = "docs/vault/Design/File Formats.md"
@@ -3963,7 +3963,7 @@ sig = "51ce45927f9f053e"
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
@@ -3973,7 +3973,7 @@ sig = "b95c5169468a98cd"
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Design/Implementation Plan.md"
@@ -5268,17 +5268,17 @@ sig = "287c3e52a96bd1a3"
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "plugins/antigravity/plugin.json"
-sig = "f331da1edd0f5b84"
+sig = "3f57f2238fc4ddcc"
 
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "plugins/baesian/.claude-plugin/plugin.json"
-sig = "6277d5d0bb5bf7eb"
+sig = "999f948a0fc8fd9e"
 
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
@@ -5288,7 +5288,7 @@ sig = "b95c5169468a98cd"
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
@@ -5518,7 +5518,7 @@ sig = "249d0f6980692f9d"
 [[bindings]]
 doc = "docs/vault/Design/Release v1.md"
 target = "src/version.ts#VERSION"
-sig = "067c86ad57cab2f5"
+sig = "d692dccb5f99f9b0"
 
 [[bindings]]
 doc = "docs/vault/Design/Routing and Preferences.md"
@@ -6048,7 +6048,7 @@ sig = "287c3e52a96bd1a3"
 [[bindings]]
 doc = "docs/vault/Home.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Home.md"
@@ -6058,7 +6058,7 @@ sig = "b95c5169468a98cd"
 [[bindings]]
 doc = "docs/vault/Home.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Home.md"
@@ -6158,7 +6158,7 @@ sig = "7871414a5c16aa74"
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
@@ -6173,7 +6173,7 @@ sig = "914d815a0b8f1466"
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
@@ -7193,7 +7193,7 @@ sig = "083d8693f367e77d"
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
 target = "src/version.ts"
-sig = "ab6e5c2f62c9eb8a"
+sig = "2a6a99bf92a2e8dc"
 
 [[bindings]]
 doc = "docs/vault/Modules/service.md"
@@ -7908,7 +7908,7 @@ sig = "dc9d944f2ac47f29"
 [[bindings]]
 doc = "docs/vault/Modules/src-cli.md"
 target = "src/version.ts#VERSION"
-sig = "067c86ad57cab2f5"
+sig = "d692dccb5f99f9b0"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-cli.md"
@@ -8038,7 +8038,7 @@ sig = "c5b783c0edbd3a9e"
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
 target = "package.json"
-sig = "a36b0052ce7bb67a"
+sig = "0de57757f4ff54f7"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
@@ -8053,7 +8053,7 @@ sig = "33c84d59e213a3b4"
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
 target = "service/package.json"
-sig = "fa647500230c070f"
+sig = "24777fa6d78aaf29"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-gate.md"
@@ -10873,7 +10873,7 @@ sig = "31f1527eb680faed"
 [[bindings]]
 doc = "docs/vault/Modules/src-sync.md"
 target = "src/version.ts#VERSION"
-sig = "067c86ad57cab2f5"
+sig = "d692dccb5f99f9b0"
 
 [[bindings]]
 doc = "docs/vault/Modules/src-sync.md"
